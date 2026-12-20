@@ -17,6 +17,7 @@ script, test e differenze tra piattaforme.
 | Proton | Proton-TKG e configurazione | [components/proton/](components/proton/) |
 | Storage | Cache Hugging Face e environment.d | [components/storage/](components/storage/) |
 | OpenRGB | Flatpak, udev e i2c-dev | [components/openrgb/](components/openrgb/) |
+| Local AI | Unsloth Studio, VRAM RTX 4090 e MCP | [components/local-ai/](components/local-ai/) |
 | PIA VPN | WireGuard, port forwarding e systemd | [components/pia-vpn/](components/pia-vpn/) |
 
 Ogni componente contiene un proprio `README.md` con prerequisiti, installazione
@@ -39,6 +40,7 @@ components/
 ├── audio/
 ├── cpu-gaming/
 ├── kernel/
+├── local-ai/
 ├── openrgb/
 ├── pia-vpn/
 ├── proton/
@@ -47,6 +49,56 @@ components/
 diagrams/               Diagrammi trasversali
 scripts/checks/         Controlli globali della repository
 .github/                Workflow e istruzioni di collaborazione
+```
+
+## Mappa della repository
+
+Il diagramma seguente mostra i punti di ingresso principali e la suddivisione
+per componente. Il sorgente modificabile è disponibile in
+[diagrams/repository-structure.mmd](diagrams/repository-structure.mmd).
+
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+```mermaid
+flowchart TD
+    Root["handling-linux"]
+    Components["components"]
+    Checks["scripts/checks"]
+    Diagrams["diagrams"]
+    Root --> Components
+    Root --> Checks
+    Root --> Diagrams
+
+    Cpu["cpu-gaming"]
+    Kernel["kernel"]
+    Proton["proton"]
+    Storage["storage"]
+    LocalAI["local-ai"]
+    OpenRGB["openrgb"]
+    Pia["pia-vpn"]
+    Audio["audio"]
+    Platforms["platforms"]
+    Components --> Cpu
+    Components --> Kernel
+    Components --> Proton
+    Components --> Storage
+    Components --> LocalAI
+    Components --> OpenRGB
+    Components --> Pia
+    Components --> Audio
+    Components --> Platforms
+
+    Docs["docs"]
+    Config["config"]
+    Scripts["scripts"]
+    Tests["tests"]
+    Cpu --> Docs
+    Cpu --> Config
+    Cpu --> Scripts
+    Cpu --> Tests
+    Scripts --> CachyOS["cachyos"]
+    Scripts --> Bazzite["bazzite"]
+    Platforms --> CachyProfile["cachyos.md"]
+    Platforms --> BazziteProfile["bazzite.md"]
 ```
 
 ## Verifica
