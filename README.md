@@ -18,6 +18,7 @@ script, test e differenze tra piattaforme.
 | Storage | Cache Hugging Face e environment.d | [components/storage/](components/storage/) |
 | OpenRGB | Flatpak, udev e i2c-dev | [components/openrgb/](components/openrgb/) |
 | Local AI | Unsloth Studio, VRAM RTX 4090 e MCP | [components/local-ai/](components/local-ai/) |
+| MCHOSE | Mouse/MagDock udev e timer batteria systemd (Bazzite) | [components/mchose/](components/mchose/) |
 | PIA VPN | WireGuard, port forwarding e systemd | [components/pia-vpn/](components/pia-vpn/) |
 
 Ogni componente contiene un proprio `README.md` con prerequisiti, installazione
@@ -41,6 +42,7 @@ components/
 ├── cpu-gaming/
 ├── kernel/
 ├── local-ai/
+├── mchose/
 ├── openrgb/
 ├── pia-vpn/
 ├── proton/
@@ -73,6 +75,7 @@ flowchart TD
     Proton["proton"]
     Storage["storage"]
     LocalAI["local-ai"]
+    Mchose["mchose"]
     OpenRGB["openrgb"]
     Pia["pia-vpn"]
     Audio["audio"]
@@ -82,6 +85,7 @@ flowchart TD
     Components --> Proton
     Components --> Storage
     Components --> LocalAI
+    Components --> Mchose
     Components --> OpenRGB
     Components --> Pia
     Components --> Audio

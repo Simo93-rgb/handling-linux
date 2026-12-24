@@ -1,0 +1,6 @@
+[Unit]
+Description=Sync MCHOSE MagDock LED with mouse battery level
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/mchose light battery

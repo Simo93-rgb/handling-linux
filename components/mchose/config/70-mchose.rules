@@ -1,0 +1,3 @@
+# MCHOSE mice and MagDock: let the desktop user access vendor hidraw nodes.
+KERNEL=="hidraw*", ATTRS{idVendor}=="5253", MODE="0660", GROUP="input", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="3837", MODE="0660", GROUP="input", TAG+="uaccess"

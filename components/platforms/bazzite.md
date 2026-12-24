@@ -15,6 +15,7 @@ Le varianti Bash portabili sono nelle directory dei rispettivi componenti:
 - [`storage/scripts/bazzite/`](../storage/scripts/bazzite/): cache Hugging Face;
 - [`local-ai/scripts/bazzite/`](../local-ai/scripts/bazzite/): gestione on-demand di Unsloth Studio e VRAM GPU;
 - [`local-ai/docs/mineru-bazzite.md`](../local-ai/docs/mineru-bazzite.md): CLI MinerU in user-space con `uv`, extra `full` e wrapper in `$HOME/.local/bin` (`CUDA_HOME`, `VLLM_USE_FLASHINFER_SAMPLER=0`);
+- [`mchose/systemd/bazzite/`](../mchose/systemd/bazzite/): unità user systemd e regole udev per MCHOSE MagDock/mouse;
 - [`openrgb/scripts/bazzite/`](../openrgb/scripts/bazzite/): OpenRGB;
 - [`pia-vpn/systemd/bazzite/`](../pia-vpn/systemd/bazzite/): unità PIA.
 

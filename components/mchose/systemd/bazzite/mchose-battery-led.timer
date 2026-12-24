@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodically sync MCHOSE MagDock LED with mouse battery level
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=2min
+Unit=mchose-battery-led.service
+
+[Install]
+WantedBy=timers.target
