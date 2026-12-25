@@ -14,7 +14,7 @@ MinerU è uno strumento avanzato per il parsing di PDF e documenti complessi. Su
 
 ## 2. Perché non usare il Python di sistema
 
-Su Bazzite (Fedora Atomic), il Python di sistema è gestito dal sistema operativo e potrebbe avere versioni non compatibili (es. `3.15` quando MinerU 4.x richiede `>=3.11,<3.15`). 
+Su Bazzite (Fedora Atomic), il Python di sistema è gestito dal sistema operativo e potrebbe avere versioni non compatibili (es. `3.15` quando MinerU 4.5.x richiede `>=3.11,<3.15`). 
 
 **Regola d'oro:** Non installare mai pacchetti Python globalmente. Usa sempre `uv` per gestire un ambiente virtuale dedicato in `$HOME`, garantendo che la versione di Python sia esattamente quella richiesta (consigliata `3.12`).
 
@@ -43,7 +43,7 @@ uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python -e ".[full]"
 ```
 
-*Nota: L'extra `full` include PyTorch e vLLM per Linux con GPU NVIDIA (richiede >= 8 GB VRAM). In alternativa, l'installazione base `.` utilizza solo ONNX + llama.cpp.*
+*Nota: L'extra `full` include PyTorch (`torch>=2.7.0`) e `vllm>=0.35.0,<0.36.0` per Linux con GPU NVIDIA (richiede >= 8 GB VRAM). A partire da MinerU **4.5.0**, la WebUI è stata separata nell'extra opzionale `webui` (`mineru-webui==4.5.3`): per installarla insieme al motore completo usa `-e ".[all]"` (equivalente a `.[full,webui]`). In alternativa, l'installazione base `.` utilizza solo ONNX + llama.cpp.*
 
 ---
 
@@ -116,11 +116,17 @@ mineru-kit parse documento.pdf -o output.zip -f zip --tier standard
 mineru-kit webui
 ```
 
-### Download e verifica modelli locali
+### Download e verifica modelli locali (bundle 4.5)
+
+MinerU **4.5.x** usa un nuovo bundle di modelli piccoli (`MinerU-4.5_models_torch` ~412 MB oppure `MinerU-4.5_models_onnx` ~433 MB, con PP-DocLayoutV4 e PP-FormulaNet Plus-M Lite), lasciando intatte eventuali cartelle `MinerU-4_models_torch` della serie 4.4. Il modello VLM `MinerU2.5-Pro-2605-1.2B` viene riutilizzato per `standard` e `advanced`.
 
 ```bash
-# Scarica il set di modelli per il tier standard (usato anche da advanced)
-mineru-kit models download --tier standard
+# Mostra configurazione effettiva (backend, engine VLM, stato repo)
+mineru-kit models show
+
+# Scarica il set di modelli per il tier basic (~412 MB) o standard (usato anche da advanced)
+mineru-kit models download --tier basic --source huggingface
+mineru-kit models download --tier standard --source huggingface
 mineru-kit models verify --tier standard
 ```
 
@@ -148,7 +154,9 @@ mineru search "termine cercato" --json
 mineru find "nome-file"
 ```
 
-*Tier disponibili: `flash` (velocissimo, qualità base), `basic` (leggero, OCR/layout), `standard` (consigliato per documenti complessi), `advanced` (qualità massima, più lento). Per la privacy, il parsing resta locale salvo opzione esplicita `--remote`.*
+*Tier disponibili: `flash` (velocissimo, parsing nativo con fallback PP-DocLayoutV4 sulle pagine a bassa confidenza), `basic` (leggero, OCR/layout/tabelle UNet+LynxTSR, ottimo compromesso per libri digitali con `--ocr-mode txt --disable-image-analysis`), `standard` (consigliato per documenti complessi), `advanced` (qualità massima, più lento, riusa i modelli `standard`). Per la privacy, il parsing resta locale salvo opzione esplicita `--remote`.*
+
+> **Skill operativa globale**: per workflow avanzati (ispezione TOC/text layer su libri lunghi tramite `scripts/pdf_toc.py`, scelta tier/OCR, pulizia di immagini base64 inline e coordinamento VRAM con Unsloth Studio) vedi `$HOME/.gemini/config/skills/mineru/SKILL.md`.
 
 ---
 
@@ -157,6 +165,8 @@ mineru find "nome-file"
 | Sintomo / Errore | Causa | Soluzione (già inclusa nei wrapper) |
 |---|---|---|
 | `Unsupported model tier 'advanced'` in `models download` | Non esiste un set di modelli separato per `advanced` | Scaricare `--tier standard`: `advanced` riusa gli stessi modelli con più compute in inferenza |
+| `MinerU-4.5_models_torch: missing key paths` | Upgrade da 4.4 → 4.5.x: il nuovo bundle small models non è ancora stato scaricato | Eseguire `mineru-kit models download --tier basic --source huggingface` (o `--tier standard`) |
+| `Install the WebUI with 'pip install "mineru[webui]==4.5.3"'` | In MinerU 4.5 la WebUI è un extra opzionale separato da `full` | Installare con `uv pip install --python .venv/bin/python -e ".[all]"` |
 | `Could not find nvcc and default cuda_home='/usr/local/cuda' doesn't exist` | Bazzite non ha CUDA toolkit di sistema in `/usr/local/cuda` | Esportare `CUDA_HOME="$VENV/lib/python3.12/site-packages/nvidia/cu13"` e aggiungere `$CU13/bin` al `PATH` |
 | `FileNotFoundError: [Errno 2] No such file or directory: 'ninja'` | `ninja` è nel `.venv/bin`, ma il venv non è attivato globalmente | Aggiungere `$VENV/bin` al `PATH` nel wrapper |
 | `gcc: fatal error: cannot execute 'cc1plus'` | Manca `g++` sull'host Bazzite: `flashinfer` non può compilare in JIT il sampler C++/CUDA | Esportare `VLLM_USE_FLASHINFER_SAMPLER=0` per usare il fallback PyTorch CUDA integrato (senza `rpm-ostree`) |
@@ -171,8 +181,11 @@ Dopo aver eseguito un `git pull` sul repository MinerU:
 # Ferma eventuali server attivi
 mineru server stop
 
-# Aggiorna le dipendenze nell'ambiente virtuale
+# Aggiorna le dipendenze nell'ambiente virtuale (usa ".[all]" se vuoi anche la WebUI)
 uv pip install --python .venv/bin/python -e ".[full]"
+
+# Verifica che i bundle modelli siano allineati alla release (4.5.x richiede MinerU-4.5_models_*)
+mineru-kit models verify --tier standard
 ```
 
 **Verifica rapida (da una directory qualsiasi):**
@@ -182,3 +195,5 @@ command -v mineru mineru-kit
 mineru version --json
 mineru --help
 ```
+
+> Verificato su **MinerU `4.5.3`** (`docvortex 0.9.3`, `torch 2.14.0`, `transformers 5.25.1`, `vllm 0.35.0`, `nvidia-cuda-nvcc 13.0.88`).
