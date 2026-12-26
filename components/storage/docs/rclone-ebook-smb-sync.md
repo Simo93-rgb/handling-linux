@@ -74,6 +74,17 @@ rclone config
 Scegli `n` (new remote), nome `<nome-remote>`, tipo `smb`, poi inserisci
 `host`, `user` e la password quando richiesta.
 
+Per aggiornare solo utente e password su un remote esistente (funziona anche se
+`<nome-remote>` contiene spazi, purché racchiuso tra virgolette sia nei comandi
+`rclone` sia in `ebook-smb-sync.env`):
+
+```bash
+rclone config update "<nome-remote>" user="<utente-smb>" --ask-password
+```
+
+Non modificare a mano il campo `pass` in `rclone.conf` con una password in
+chiaro: `rclone` richiede la stringa offuscata da `rclone obscure`.
+
 ## 2. Installazione user-space su Bazzite
 
 ```bash
@@ -128,3 +139,63 @@ journalctl --user -u ebook-smb-sync.service -n 50 --no-pager
 - `sync`: usa `rclone sync --delete-excluded` per rimuovere dallo share anche
   eventuali `.pdf` superati da un `.epub` o file eliminati localmente. Da usare
   solo dopo una verifica con `--dry-run`.
+
+## Troubleshooting Windows 10/11 (Account Microsoft + Windows Hello / Dolphin)
+
+Quando il server Windows usa un **Account Microsoft** con accesso tramite
+**Windows Hello (PIN/biometria)**, la cache dell'hash NTLM locale può risultare
+assente o non aggiornata. Di conseguenza `rclone` fallisce subito con:
+
+```text
+couldn't connect SMB: response error: The attempted logon is invalid.
+```
+
+e KDE Dolphin mostra richieste credenziali intermittenti anche se la password è
+salvata.
+
+### Fix definitivo: utente locale Windows dedicato a SMB
+
+Crea su Windows un utente locale indipendente dall'Account Microsoft e senza
+scadenza password, da **PowerShell come Amministratore**:
+
+```powershell
+net user <utente-smb> "<password-sicura>" /add /passwordchg:no
+Set-LocalUser -Name "<utente-smb>" -PasswordNeverExpires $true
+```
+
+Assegna poi a `<utente-smb>` i permessi di **Lettura/Modifica** sulla cartella
+condivisa (sia in *Proprietà → Condivisione → Autorizzazioni* sia in
+*Sicurezza*), infine aggiorna il remote:
+
+```bash
+rclone config update "<nome-remote>" user="<utente-smb>" --ask-password
+rclone lsd "<nome-remote>:"
+```
+
+### Aggiornare le credenziali in KDE Dolphin / KWallet
+
+1. Apri **KWalletManager** (`kdewallet`) ed elimina la vecchia voce SMB per
+   `<host-smb.local>` (sotto *Passwords* o *Maps* / `kio-smb`).
+2. Aggiorna eventuali scorciatoie nella barra laterale di Dolphin a
+   `smb://<utente-smb>@<host-smb.local>/<share>`.
+3. Se una sessione vecchia resta in cache, chiudi Dolphin, esegui
+   `pkill -f kio_smb` da terminale e riconnettiti (`Ctrl+L`) salvando la nuova
+   password.
+
+## Backup cifrato locale della password SMB (opzionale, fuori da Git)
+
+Per conservare una copia privata della password SMB **solo in locale** (oppure
+in un password manager come KeePassXC/KWallet), puoi cifrarla con OpenSSL:
+
+```bash
+# Cifratura
+printf '%s' '<password-smb>' | openssl enc -aes-256-cbc -a -salt -pbkdf2
+
+# Decifratura
+printf '%s\n' '<stringa-cifrata>' | openssl enc -d -aes-256-cbc -a -salt -pbkdf2
+```
+
+> **Sicurezza**: non committare mai la stringa cifrata né alcun indizio sulla
+> passphrase in un repository Git (pubblico o privato). Conserva eventuali
+> backup solo in file locali con permessi `chmod 600` fuori dai repo e usa una
+> passphrase distinta da quella delle chiavi SSH.
