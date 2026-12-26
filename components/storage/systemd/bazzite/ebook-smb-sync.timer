@@ -1,0 +1,12 @@
+[Unit]
+Description=Timer periodico per sincronizzazione rclone EPUB e PDF verso SMB
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=6h
+RandomizedDelaySec=5min
+Persistent=true
+Unit=ebook-smb-sync.service
+
+[Install]
+WantedBy=timers.target

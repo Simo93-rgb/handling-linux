@@ -15,7 +15,7 @@ script, test e differenze tra piattaforme.
 | Audio | Profili EasyEffects | [components/audio/](components/audio/) |
 | Kernel | Linux-TKG, GRUB e build | [components/kernel/](components/kernel/) |
 | Proton | Proton-TKG e configurazione | [components/proton/](components/proton/) |
-| Storage | Cache Hugging Face e environment.d | [components/storage/](components/storage/) |
+| Storage | Cache Hugging Face, environment.d e sync rclone SMB | [components/storage/](components/storage/) |
 | OpenRGB | Flatpak, udev e i2c-dev | [components/openrgb/](components/openrgb/) |
 | Local AI | Unsloth Studio, VRAM RTX 4090 e MCP | [components/local-ai/](components/local-ai/) |
 | MCHOSE | Mouse/MagDock udev e timer batteria systemd (Bazzite) | [components/mchose/](components/mchose/) |

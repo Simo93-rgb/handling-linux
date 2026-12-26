@@ -1,0 +1,11 @@
+[Unit]
+Description=Sincronizzazione rclone EPUB e PDF verso remote SMB
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/.config/rclone-sync/ebook-smb-sync.env
+ExecStart=%h/.local/bin/sync-ebooks-smb
+Nice=10
+IOSchedulingClass=idle
