@@ -10,6 +10,7 @@ diversamente.
 
 Le varianti Bash portabili sono nelle directory dei rispettivi componenti:
 
+- [`audio/docs/fifine-am8-volume.md`](../audio/docs/fifine-am8-volume.md): regola WirePlumber user-space (`soft-mixer` e `ignore-dB`) per il bug dB del Fifine AM8 (`USB3142:a010`);
 - [`cpu-gaming/scripts/bazzite/`](../cpu-gaming/scripts/bazzite/): hook GameMode
   e installazione parametrizzata;
 - [`storage/scripts/bazzite/`](../storage/scripts/bazzite/): cache Hugging Face e sync `rclone` SMB (`sync-ebooks-smb.sh`) di EPUB e PDF con precedenza agli EPUB;

@@ -12,7 +12,7 @@ script, test e differenze tra piattaforme.
 | Componente | Contenuto | Ingresso |
 | --- | --- | --- |
 | CPU e gaming | CCD, GameMode, hook e diagnostica | [components/cpu-gaming/](components/cpu-gaming/) |
-| Audio | Profili EasyEffects | [components/audio/](components/audio/) |
+| Audio | Profili EasyEffects e fix WirePlumber Fifine AM8 | [components/audio/](components/audio/) |
 | Kernel | Linux-TKG, GRUB e build | [components/kernel/](components/kernel/) |
 | Proton | Proton-TKG e configurazione | [components/proton/](components/proton/) |
 | Storage | Cache Hugging Face, environment.d e sync rclone SMB | [components/storage/](components/storage/) |
