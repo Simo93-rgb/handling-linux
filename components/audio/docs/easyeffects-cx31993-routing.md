@@ -72,6 +72,45 @@ pactl set-default-sink alsa_output.usb-TTGK_Technology_Co._Ltd_CX31993_384Khz_HI
 pw-link -l | grep -E 'ee_soe_output_level:output|playback_AUX'
 ```
 
+## Volume basso su Edifier in profilo `pro-audio` (mixer ALSA bloccato)
+
+In profilo **`pro-audio`**, PipeWire controlla il volume in software e **non
+modifica il mixer hardware ALSA** (nei `Flag` del sink non compaiono
+`HW_VOLUME_CTRL` né `HW_MUTE_CTRL`).
+
+Se il dongle **Synaptics (`06cb:1595`, Edifier R1280T)** era stato usato in
+precedenza con `analog-stereo` a volume ridotto, il registro hardware ALSA
+`PCM Playback Volume` può restare bloccato sotto `0.00 dB` (verificato:
+`101/148` = **`-23,50 dB`**) anche quando lo slider di KDE/PipeWire segna
+`100%`. Questo spiega perché staccando e riattaccando il dongle si recupera
+volume (il chip può reinizializzarsi a `148/148` = `0.00 dB`).
+
+### Ripristino sicuro (senza picchi improvvisi)
+
+Abbassa **prima** il volume software del sink e porta **poi** il mixer
+hardware ALSA a `100%` (`0.00 dB`):
+
+```bash
+EDIFIER="alsa_output.usb-Synaptics_CX31993_384Khz_HIFI_AUDIO-00.pro-output-0"
+CARD="$(awk '/Synaptics CX31993/{print prev_idx; exit} {if ($1 ~ /^[0-9]+$/) prev_idx=$1}' /proc/asound/cards)"
+
+pactl set-sink-volume "$EDIFIER" 40%
+amixer -c "$CARD" sset PCM 100%
+amixer -c "$CARD" sget PCM
+```
+
+Verifica attesa: `Playback 148 [100%] [0.00dB] [on]`. *(Sul dongle **TTGK**
+del Loxjie P20 il controllo hardware `Speaker Volume` deve analogamente
+restare a `148/148 [100%] [0.00dB] [on]`.)*
+
+### Margine anti-clipping nel preset EasyEffects
+
+Nel preset `Edifier R1280T Warm Voice.json` sia `input-gain` sia
+`output-gain` sono a `0.0 dB`, ma l'equalizzatore ha picchi positivi fino a
+`+2.82 dB` (49 Hz) e `+2.60 dB` (2168 Hz). Se si usa il volume software vicino
+al `100%`, è consigliabile impostare `input-gain` intorno a **`-3.0 dB`** in
+EasyEffects invece di lasciare un taglio nascosto di `-23,50 dB` in ALSA.
+
 ## Nota sulle versioni piattaforma
 
 Verificato su **Bazzite KDE** con EasyEffects `8.4.0` Flatpak. I percorsi
