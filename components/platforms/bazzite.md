@@ -10,6 +10,7 @@ diversamente.
 
 Le varianti Bash portabili sono nelle directory dei rispettivi componenti:
 
+- [`audio/docs/easyeffects-cx31993-routing.md`](../audio/docs/easyeffects-cx31993-routing.md): routing `useDefaultOutputDevice=true` e autoloading EasyEffects `8.4.0` Flatpak per i dongle CX31993 (`Edifier R1280T` / `Loxjie P20`);
 - [`audio/docs/fifine-am8-volume.md`](../audio/docs/fifine-am8-volume.md): regola WirePlumber user-space (`soft-mixer` e `ignore-dB`) per il bug dB del Fifine AM8 (`USB3142:a010`);
 - [`cpu-gaming/scripts/bazzite/`](../cpu-gaming/scripts/bazzite/): hook GameMode
   e installazione parametrizzata;
